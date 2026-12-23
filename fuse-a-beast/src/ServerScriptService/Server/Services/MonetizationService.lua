@@ -122,7 +122,9 @@ function MonetizationService:getEssenceMultiplier(player: Player): number
 end
 
 function MonetizationService:getLuck(player: Player): number
-	local luck = GameConfig.BASE_LUCK
+	-- The week's world event multiplies in here, so every luck consumer picks it
+	-- up without each of them having to know events exist.
+	local luck = GameConfig.BASE_LUCK * Registry.EventService:multiplier("luck")
 	if self:ownsGamepass(player, "LuckyAura") then
 		luck += GameConfig.LUCKY_GAMEPASS_BONUS
 	end
@@ -139,7 +141,7 @@ end
 -- Multiplier on a variant fusion's success chance (Chamber Mastery + boosts).
 -- Capped at 1.0 effective odds by the caller's math, so it never guarantees.
 function MonetizationService:getFusionLuck(player: Player): number
-	local mult = 1.0
+	local mult = Registry.EventService:multiplier("fusionLuck")
 	if self:ownsGamepass(player, "ChamberMastery") then
 		mult *= (MonetizationConfig.Gamepasses.ChamberMastery.value :: number)
 	end

@@ -26,8 +26,11 @@ Remotes.ClientEvents = {
 	"ClaimQuest",
 	"Ascend",
 	"Collect",
-	"RequestTrade",
-	"RespondTrade",
+	"RequestTrade", -- ask another player to trade
+	"RespondTrade", -- accept/decline a trade invite
+	"TradeOffer", -- add/remove a beast from your side
+	"TradeConfirm", -- lock in your side (cleared by any offer change)
+	"TradeCancel",
 	"VisitPlayer",
 	"TutorialSeen", -- player dismissed the How to Play card
 	"PromptPurchase", -- client asks server to prompt a product/gamepass purchase
@@ -44,6 +47,9 @@ Remotes.ServerEvents = {
 	"OpenHouse", -- player activated their Cottage
 	"BattleEvent", -- streamed turn-by-turn battle updates
 	"DuelChallenge", -- someone challenged you to a duel
+	"TradeInvite", -- someone wants to trade
+	"TradeUpdate", -- both sides' offers and confirmation state
+	"TradeClosed", -- the trade ended (done, cancelled or failed)
 }
 
 -- RemoteFunctions (request/response). Kept minimal — mutations go through events.

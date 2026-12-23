@@ -85,6 +85,8 @@ function StateSync:buildFull(player: Player)
 		ratePerSecond = Registry.EssenceService:getRate(player),
 		boosts = Registry.MonetizationService:getActiveBoosts(player),
 		tutorialSeen = data.tutorialSeen == true,
+		event = Registry.EventService:snapshot(),
+		leaderboards = Registry.LeaderboardService:snapshot(),
 	}
 end
 

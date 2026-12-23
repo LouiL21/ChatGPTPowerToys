@@ -42,12 +42,19 @@ local PetService = require(Services.PetService)
 local FusionChamberService = require(Services.FusionChamberService)
 local BattleService = require(Services.BattleService)
 local AmbienceService = require(Services.AmbienceService)
+-- Retention layer: the week's world event, global boards, player trading.
+local EventService = require(Services.EventService)
+local LeaderboardService = require(Services.LeaderboardService)
+local TradeService = require(Services.TradeService)
 
 -- Registry: every service is reachable as Registry.<Name>.
 local Registry = {}
 local allServices = {
 	DataService,
 	AnalyticsService,
+	-- EventService is early: its multipliers are read by Monetization, Essence
+	-- and Node, so it has to exist before any of them compute a rate.
+	EventService,
 	MonetizationService,
 	CurrencyService,
 	StateSync,
@@ -67,6 +74,8 @@ local allServices = {
 	FusionChamberService,
 	BattleService,
 	AmbienceService,
+	LeaderboardService,
+	TradeService,
 }
 for _, service in ipairs(allServices) do
 	Registry[service.Name] = service

@@ -85,7 +85,11 @@ cadence sustainable.
   (Common → **Secret**), signature "recipe" combos, and a luck-driven rarity tail.
 - **Safe sanctuaries:** nobody can rob your plot. Competition lives in the Arena
   instead, so nobody gets griefed out of the game.
-- **Retention:** login streaks, deterministic daily quests, achievements → badges.
+- **Retention:** weekly world events that gate five event-only beasts, global
+  leaderboards on three boards, a daily featured element, login streaks,
+  deterministic daily quests, achievements → badges.
+- **Trading:** a full two-sided handshake — any change to either offer clears
+  both confirmations, and ownership is re-checked at the instant of the swap.
 - **Monetization:** gamepasses + developer products + receipts + timed boosts +
   Premium perks — all multiplier/convenience/cosmetic, **never pay-to-win**.
 - **Server-authoritative & anti-exploit:** rate-limited, validated remotes;
@@ -139,8 +143,8 @@ ten-boss Arena with a staged physical fight, tycoon buy-pads, and the whole
 backend (fusion engine, economy, offline earnings, quests, dailies,
 monetization, analytics, anti-exploit).
 
-**Next:** sanctuary decoration cosmetics + visiting rewards → trading → Arena
-seasons. Weekly beast/recipe drops throughout. See the GDD.
+**Next:** sanctuary decoration cosmetics + visiting rewards → Arena seasons →
+guilds. Weekly beast/recipe drops throughout. See the GDD.
 
 ## License
 

@@ -191,6 +191,85 @@ local function buildHub(parent: Instance)
 	})
 	Build.label(banner, "THE ARENA", Vector2.new(400, 90), 0, 260)
 
+	--[[
+		Leaderboard pillars, flanking the spawn.
+
+		A board that only exists in a menu is a board nobody reads. Three slabs
+		you walk past on the way out of the hub turn "am I still top ten?" into
+		something you check without meaning to — which is the entire point of
+		having leaderboards at all.
+
+		LeaderboardService fills the text; this only builds the furniture.
+	]]
+	local boards = Build.folder("Boards", hub)
+	for i, spec in ipairs({
+		{ key = "collection", title = "COLLECTION", angle = -0.42 },
+		{ key = "power", title = "STRONGEST BEAST", angle = 0 },
+		{ key = "ascension", title = "ASCENSIONS", angle = 0.42 },
+	}) do
+		local radius = 62
+		local position = Vector3.new(math.sin(spec.angle) * radius, PlotConfig.GROUND_Y, math.cos(spec.angle) * radius)
+
+		Build.part({
+			size = Vector3.new(26, 2, 10),
+			cframe = CFrame.lookAt(position + Vector3.new(0, 1, 0), Vector3.new(0, PlotConfig.GROUND_Y + 1, 0)),
+			color = PlotConfig.COLORS.altarStone,
+			material = Enum.Material.Slate,
+			name = "BoardBase",
+			parent = boards,
+		})
+		local slab = Build.part({
+			size = Vector3.new(26, 22, 1.6),
+			cframe = CFrame.lookAt(position + Vector3.new(0, 13, 0), Vector3.new(0, PlotConfig.GROUND_Y + 13, 0)),
+			color = Color3.fromRGB(28, 22, 46),
+			material = Enum.Material.Slate,
+			name = "Board_" .. spec.key,
+			parent = boards,
+		})
+		Build.part({
+			size = Vector3.new(27, 23, 1),
+			cframe = slab.CFrame * CFrame.new(0, 0, 0.6),
+			color = PlotConfig.COLORS.hubTrim,
+			material = Enum.Material.Neon,
+			transparency = 0.72,
+			canCollide = false,
+			name = "BoardGlow",
+			parent = boards,
+		})
+
+		-- One surface, rendered only from the readable side.
+		local surface = Instance.new("SurfaceGui")
+		surface.Name = "Face"
+		surface.Face = Enum.NormalId.Back
+		surface.CanvasSize = Vector2.new(520, 440)
+		surface.LightInfluence = 0
+		surface.MaxDistance = 220
+		surface.Adornee = slab
+		surface.Parent = slab
+
+		local heading = Instance.new("TextLabel")
+		heading.Size = UDim2.new(1, 0, 0, 64)
+		heading.BackgroundTransparency = 1
+		heading.Font = Enum.Font.FredokaOne
+		heading.TextScaled = true
+		heading.TextColor3 = Color3.fromRGB(255, 215, 130)
+		heading.Text = spec.title
+		heading.Parent = surface
+
+		local rows = Instance.new("TextLabel")
+		rows.Name = "Rows"
+		rows.Size = UDim2.new(1, -32, 1, -76)
+		rows.Position = UDim2.fromOffset(16, 70)
+		rows.BackgroundTransparency = 1
+		rows.Font = Enum.Font.GothamBold
+		rows.TextSize = 26
+		rows.TextColor3 = Color3.fromRGB(236, 232, 255)
+		rows.TextXAlignment = Enum.TextXAlignment.Left
+		rows.TextYAlignment = Enum.TextYAlignment.Top
+		rows.Text = "loading…"
+		rows.Parent = surface
+	end
+
 	-- Paths from the hub out to each plot, so the world reads as connected.
 	local paths = Build.folder("Paths", hub)
 	for i = 1, PlotConfig.PLOT_COUNT do

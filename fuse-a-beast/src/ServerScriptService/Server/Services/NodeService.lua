@@ -28,7 +28,10 @@ end
 function NodeService:_interval(player: Player): number
 	local data = Registry.DataService:get(player)
 	local tier = data and data.plot.nodeTier or 1
-	return PlotConfig.NODE_BASE_INTERVAL * PlotConfig.NODE_TIER_SPEEDUP ^ (tier - 1)
+	local interval = PlotConfig.NODE_BASE_INTERVAL * PlotConfig.NODE_TIER_SPEEDUP ^ (tier - 1)
+	-- A node-speed event divides the WAIT rather than multiplying output, so a
+	-- Shardfall week is felt as nodes firing visibly faster.
+	return interval / Registry.EventService:multiplier("nodeSpeed")
 end
 
 function NodeService:_emit(player: Player, node)

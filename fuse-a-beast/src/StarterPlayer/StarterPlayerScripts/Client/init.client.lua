@@ -22,12 +22,14 @@ local NotificationController = require(script.Controllers.NotificationController
 local FusionController = require(script.Controllers.FusionController)
 local BattleController = require(script.Controllers.BattleController)
 local HowToController = require(script.Controllers.HowToController)
+local TradeController = require(script.Controllers.TradeController)
 
 UIController.build()
 NotificationController.init()
 FusionController.init()
 BattleController.init()
 HowToController.init()
+TradeController.init()
 EssenceController.init()
 
 UIController.setHelpAction(function()
@@ -55,6 +57,23 @@ end)
 Remotes.event("BattleEvent").OnClientEvent:Connect(function(payload)
 	BattleController.handle(payload)
 end)
+-- Trading. The client only renders what the server sends and only ever asks:
+-- it never decides an offer is valid or a trade is done.
+Remotes.event("TradeInvite").OnClientEvent:Connect(function(payload)
+	TradeController.showInvite(payload, function(accept)
+		Remotes.event("RespondTrade"):FireServer({ accept = accept })
+	end)
+end)
+Remotes.event("TradeUpdate").OnClientEvent:Connect(function(payload)
+	TradeController.update(payload)
+end)
+Remotes.event("TradeClosed").OnClientEvent:Connect(function(payload)
+	local reason = TradeController.closed(payload)
+	if reason then
+		NotificationController.show({ text = reason, kind = "info" })
+	end
+end)
+
 Remotes.event("DuelChallenge").OnClientEvent:Connect(function(payload)
 	BattleController.showChallenge(payload, function(accept)
 		Remotes.event("RespondDuel"):FireServer({ accept = accept })

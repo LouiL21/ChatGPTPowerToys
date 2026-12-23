@@ -165,8 +165,8 @@ local function buildNav(gui: Instance)
 	-- button the same contrast partner whatever is behind it.
 	local tray = UI.surface({
 		Name = "NavTray",
-		Size = UDim2.fromOffset(766, 84),
-		Position = UDim2.new(0.5, -383, 1, -94),
+		Size = UDim2.fromOffset(860, 84),
+		Position = UDim2.new(0.5, -430, 1, -94),
 		BackgroundColor3 = Theme.bg,
 		BackgroundTransparency = 0.12,
 		BorderSizePixel = 0,
@@ -198,6 +198,7 @@ local function buildNav(gui: Instance)
 		{ glyph = "🐾", text = "Pets", color = Theme.panelLight, panel = "Pets" },
 		{ glyph = "⚔️", text = "Arena", color = Theme.red, panel = "Arena" },
 		{ glyph = "📋", text = "Quests", color = Theme.panelLight, panel = "Quests" },
+		{ glyph = "🏆", text = "Ranks", color = Theme.gold, panel = "Boards" },
 		{ glyph = "🛒", text = "Shop", color = Theme.green, panel = "Shop" },
 	}
 	for _, spec in ipairs(specs) do
@@ -557,6 +558,45 @@ function UIController:_renderSanctuary()
 	local essence = (data.currencies or {}).essence or 0
 	local ascension = data.ascension or { count = 0, multiplier = 1 }
 
+	-- The week's world event leads this panel. It is the only thing on screen
+	-- that is true for everyone and changes on its own.
+	local event = data.event
+	if event then
+		local colour = event.color and Color3.fromRGB(event.color[1], event.color[2], event.color[3]) or Theme.goldLight
+		local banner = UI.surface({
+			Size = UDim2.new(1, -8, 0, 76),
+			BackgroundColor3 = Theme.panel,
+			BorderSizePixel = 0,
+			LayoutOrder = 0,
+			Parent = body,
+		}, false)
+		UI.label("★ THIS WEEK — " .. string.upper(event.name), {
+			Size = UDim2.new(1, -24, 0, 22),
+			Position = UDim2.fromOffset(12, 8),
+			Font = Theme.fontDisplay,
+			TextSize = 15,
+			TextColor3 = colour,
+			Parent = banner,
+		})
+		UI.label(event.blurb, {
+			Size = UDim2.new(1, -24, 0, 30),
+			Position = UDim2.fromOffset(12, 30),
+			TextSize = 11,
+			TextColor3 = Theme.textMuted,
+			TextWrapped = true,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			Parent = banner,
+		})
+		UI.label("Ends in " .. Format.time(event.endsIn or 0), {
+			Size = UDim2.new(1, -24, 0, 14),
+			Position = UDim2.fromOffset(12, 58),
+			Font = Theme.fontBold,
+			TextSize = 10,
+			TextColor3 = Theme.goldLight,
+			Parent = banner,
+		})
+	end
+
 	local atMax = altarLevel >= GameConfig.MAX_ALTAR_LEVEL
 	local upgradeCost = math.floor(
 		GameConfig.ALTAR_UPGRADE_BASE_COST * GameConfig.ALTAR_UPGRADE_COST_GROWTH ^ (altarLevel - 1)
@@ -708,6 +748,105 @@ function UIController:_renderSanctuary()
 			Parent = body,
 		}
 	)
+end
+
+-- ── Leaderboards ──────────────────────────────────────────────────────────
+
+function UIController:_renderBoards()
+	local body = bodies.Boards
+	UI.clear(body)
+	local boards = ClientState.data.leaderboards
+
+	if not boards or #boards == 0 then
+		UI.label("Leaderboards are still loading…", {
+			Size = UDim2.new(1, -8, 0, 40),
+			TextSize = 13,
+			TextColor3 = Theme.textMuted,
+			LayoutOrder = 1,
+			Parent = body,
+		})
+		return
+	end
+
+	local order = 0
+	for _, board in ipairs(boards) do
+		order += 1
+		UI.label(string.upper(board.title), {
+			Size = UDim2.new(1, -8, 0, 22),
+			Font = Theme.fontBold,
+			TextSize = 12,
+			TextColor3 = Theme.goldLight,
+			LayoutOrder = order,
+			Parent = body,
+		})
+		-- Say so when the board is only this server, rather than quietly
+		-- showing a short list as if it were the world.
+		if not board.global then
+			order += 1
+			UI.label("this server only — global boards need API access", {
+				Size = UDim2.new(1, -8, 0, 16),
+				TextSize = 10,
+				TextColor3 = Theme.textMuted,
+				LayoutOrder = order,
+				Parent = body,
+			})
+		end
+
+		if #board.rows == 0 then
+			order += 1
+			UI.label("Nobody has scored yet — be first.", {
+				Size = UDim2.new(1, -8, 0, 22),
+				TextSize = 12,
+				TextColor3 = Theme.textMuted,
+				LayoutOrder = order,
+				Parent = body,
+			})
+		end
+
+		for rank, row in ipairs(board.rows) do
+			order += 1
+			local mine = row.name == Players.LocalPlayer.DisplayName or row.name == Players.LocalPlayer.Name
+			local entry = UI.surface({
+				Size = UDim2.new(1, -8, 0, 34),
+				BackgroundColor3 = mine and Theme.accent or Theme.panel,
+				BorderSizePixel = 0,
+				LayoutOrder = order,
+				Parent = body,
+			}, false)
+			UI.label(string.format("%d.", rank), {
+				Size = UDim2.fromOffset(34, 34),
+				Position = UDim2.fromOffset(10, 0),
+				Font = Theme.fontDisplay,
+				TextSize = 14,
+				TextColor3 = rank <= 3 and Theme.gold or Theme.textMuted,
+				Parent = entry,
+			})
+			UI.label(row.name, {
+				Size = UDim2.new(1, -170, 1, 0),
+				Position = UDim2.fromOffset(46, 0),
+				Font = Theme.fontBold,
+				TextSize = 13,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				Parent = entry,
+			})
+			UI.label(string.format("%s %s", Format.abbreviate(row.value), board.suffix), {
+				Size = UDim2.fromOffset(120, 34),
+				Position = UDim2.new(1, -130, 0, 0),
+				TextSize = 12,
+				TextColor3 = Theme.cyan,
+				TextXAlignment = Enum.TextXAlignment.Right,
+				Parent = entry,
+			})
+		end
+
+		order += 1
+		Create("Frame", {
+			Size = UDim2.new(1, -8, 0, 10),
+			BackgroundTransparency = 1,
+			LayoutOrder = order,
+			Parent = body,
+		})
+	end
 end
 
 -- ── Beastdex ──────────────────────────────────────────────────────────────
@@ -939,7 +1078,7 @@ function UIController:_renderArena()
 		end)
 	end
 
-	UI.label("DUEL A PLAYER", {
+	UI.label("PLAYERS ON THIS ISLAND", {
 		Size = UDim2.new(1, -8, 0, 20),
 		Font = Theme.fontBold,
 		TextSize = 12,
@@ -966,14 +1105,23 @@ function UIController:_renderArena()
 				TextSize = 14,
 				Parent = row,
 			})
-			local challenge = UI.button("Challenge", Theme.accent, {
-				Size = UDim2.fromOffset(110, 32),
-				Position = UDim2.new(1, -120, 0.5, -16),
+			local challenge = UI.button("Duel", Theme.accent, {
+				Size = UDim2.fromOffset(78, 32),
+				Position = UDim2.new(1, -174, 0.5, -16),
 				TextSize = 13,
 				Parent = row,
 			})
 			challenge.MouseButton1Click:Connect(function()
 				Remotes.event("ChallengePlayer"):FireServer({ targetUserId = other.UserId })
+			end)
+			local trade = UI.button("Trade", Theme.cyan, {
+				Size = UDim2.fromOffset(84, 32),
+				Position = UDim2.new(1, -92, 0.5, -16),
+				TextSize = 13,
+				Parent = row,
+			})
+			trade.MouseButton1Click:Connect(function()
+				Remotes.event("RequestTrade"):FireServer({ targetUserId = other.UserId })
 			end)
 		end
 	end
@@ -1194,6 +1342,7 @@ function UIController.build()
 		{ name = "Pets", title = "Your Pets", size = UDim2.fromOffset(450, 480) },
 		{ name = "Arena", title = "The Arena", size = UDim2.fromOffset(450, 520) },
 		{ name = "Quests", title = "Quests", size = UDim2.fromOffset(450, 460) },
+		{ name = "Boards", title = "Leaderboards", size = UDim2.fromOffset(460, 540) },
 		{ name = "Shop", title = "Shop", size = UDim2.fromOffset(470, 520) },
 	}
 	for _, spec in ipairs(panelSpecs) do

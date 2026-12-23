@@ -92,6 +92,7 @@ function EssenceService:getRate(player: Player): number
 		* house
 	-- external multipliers (gamepasses, timed boosts, premium)
 	rate *= Registry.MonetizationService:getEssenceMultiplier(player)
+	rate *= Registry.EventService:multiplier("essence")
 	return rate
 end
 

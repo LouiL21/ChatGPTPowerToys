@@ -4,6 +4,42 @@ All notable changes to Fuse a Beast are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] — 2026-12-23
+
+**The retention layer.** Everything here answers one playtest note: *"finished
+the game in about an hour, nothing to come back to."* The fusion curve was
+fixed in 0.4.1; this is the half that gives a reason to log in tomorrow.
+
+### Added
+- **Weekly world events** (`EventConfig`, `EventService`). Six events on a
+  rotation, derived from the week number so every server agrees without
+  replication and players can see what is coming. Each one bends the world —
+  node speed, summon luck, Chamber odds, essence rate.
+  - **This unlocks five beasts that were previously unreachable.** BeastConfig
+    has carried `event` tags since the first build and nothing ever switched one
+    on, so Sunpetal, Blossom Sprite, Pumpkin King, Fireworks Phoenix and the
+    Frostfang Alpha — a Secret — existed only in the data file. They are now
+    catchable one week in six.
+- **Global leaderboards** (`LeaderboardService`). Three OrderedDataStore boards
+  — collection entries, strongest beast, ascensions — chosen to reward three
+  different ways of playing rather than three flavours of one grind. Rendered
+  both in a Ranks panel and on three pillars beside the hub spawn, because a
+  board that only exists in a menu is a board nobody reads. Writes are throttled
+  and change-gated to protect the DataStore budget profiles depend on; reads are
+  cached server-wide. Falls back to this-server-only in Studio, and says so.
+- **Player trading** (`TradeService`, `TradeController`). The remotes have
+  existed since the first build with nothing behind them. Full handshake: offer,
+  both confirm, atomic swap. Any change to either offer clears BOTH
+  confirmations, ownership is re-validated at the moment of the swap rather than
+  when the offer was made, and everything is removed before anything is added.
+  Trade buttons sit beside Duel in the Arena's player list.
+
+### Changed
+- The Sanctuary panel leads with the week's event and a countdown.
+- `MonetizationService`, `EssenceService` and `NodeService` multiply the event
+  modifier into their own numbers by asking `EventService`, so there is no boot
+  ordering problem and no state to keep in sync.
+
 ## [0.4.0] — 2026-09-02
 
 ### Added

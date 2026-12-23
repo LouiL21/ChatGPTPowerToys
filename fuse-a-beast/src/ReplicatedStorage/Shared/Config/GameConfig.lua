@@ -135,6 +135,10 @@ GameConfig.REMOTE_RATE_LIMITS = { -- max calls per window (seconds)
 	ClaimDaily = { max = 3, window = 5 },
 	Ascend = { max = 2, window = 5 },
 	RequestTrade = { max = 5, window = 5 },
+	RespondTrade = { max = 5, window = 5 },
+	TradeOffer = { max = 20, window = 2 },
+	TradeConfirm = { max = 10, window = 2 },
+	TradeCancel = { max = 5, window = 2 },
 	Collect = { max = 20, window = 1 },
 	TutorialSeen = { max = 2, window = 5 },
 }
