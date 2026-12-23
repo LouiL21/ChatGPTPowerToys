@@ -504,7 +504,7 @@ function UIController:_renderChamber()
 
 	for index, item in ipairs(owned) do
 		local row = UI.surface({
-			Size = UDim2.new(1, -8, 0, 46),
+			Size = UDim2.new(1, -8, 0, 52),
 			BackgroundColor3 = Theme.panel,
 			BorderSizePixel = 0,
 			LayoutOrder = 5 + index,
@@ -512,21 +512,47 @@ function UIController:_renderChamber()
 		}, false)
 		local beast = BeastConfig.ById[item.beastId]
 		UI.label(string.format("%s  ×%d", beastLabel(item.beastId, item.variant), item.count), {
-			Size = UDim2.new(0.62, 0, 1, 0),
-			Position = UDim2.fromOffset(12, 0),
+			Size = UDim2.new(0.56, 0, 0, 20),
+			Position = UDim2.fromOffset(12, 6),
 			Font = Theme.fontBold,
 			TextSize = 13,
 			TextColor3 = Theme.variant[item.variant] or Theme.text,
 			Parent = row,
 		})
-		UI.pill(beast.rarity, rarityColor(beast.rarity), {
-			Position = UDim2.new(1, -190, 0.5, -11),
-			Size = UDim2.fromOffset(84, 22),
-			Parent = row,
-		})
+
+		-- Pairs, not copies. The ladder consumes two at a time, so "4 pairs" is
+		-- the number that tells you what you can actually do.
+		local pairs_ = math.floor(item.count / 2)
+		local canClimb = VariantConfig.next(item.variant) ~= nil
+		UI.label(
+			pairs_ > 0 and string.format("%s  ·  %d pair%s ready", beast.rarity, pairs_, pairs_ == 1 and "" or "s")
+				or beast.rarity,
+			{
+				Size = UDim2.new(0.56, 0, 0, 16),
+				Position = UDim2.fromOffset(12, 28),
+				TextSize = 11,
+				TextColor3 = pairs_ > 0 and Theme.goldLight or Theme.textMuted,
+				Parent = row,
+			}
+		)
+
+		-- One tap runs every pair you own. Each still rolls and is charged
+		-- separately server-side; the only thing saved is the clicking.
+		if pairs_ > 0 and canClimb then
+			local bulk = UI.button("Fuse ×" .. pairs_, Theme.rarity.Mythic, {
+				Size = UDim2.fromOffset(92, 34),
+				Position = UDim2.new(1, -196, 0.5, -17),
+				TextSize = 12,
+				Parent = row,
+			})
+			bulk.MouseButton1Click:Connect(function()
+				Remotes.event("ChamberFuseAll"):FireServer({ beastId = item.beastId, variant = item.variant })
+			end)
+		end
+
 		local add = UI.button("Add", Theme.accent, {
-			Size = UDim2.fromOffset(84, 30),
-			Position = UDim2.new(1, -94, 0.5, -15),
+			Size = UDim2.fromOffset(84, 34),
+			Position = UDim2.new(1, -96, 0.5, -17),
 			TextSize = 13,
 			Parent = row,
 		})

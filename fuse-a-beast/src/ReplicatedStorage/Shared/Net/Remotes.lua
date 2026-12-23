@@ -16,6 +16,7 @@ local Remotes = {}
 Remotes.ClientEvents = {
 	"Fuse", -- summon at the Altar
 	"ChamberFuse", -- combine two owned beasts in the Fusion Chamber
+	"ChamberFuseAll", -- fuse every available pair of one species+variant
 	"SetPet", -- choose the beast that follows you / fights
 	"FightBoss",
 	"ChallengePlayer",

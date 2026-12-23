@@ -27,6 +27,7 @@ local BeastConfig = require(Shared.Config.BeastConfig)
 local VariantConfig = require(Shared.Config.VariantConfig)
 local GameConfig = require(Shared.Config.GameConfig)
 local BeastInventory = require(Shared.Util.BeastInventory)
+local Format = require(Shared.Util.Format)
 
 local ServerNet = require(script.Parent.Parent.ServerNet)
 
@@ -336,9 +337,110 @@ function FusionChamberService:fuse(player: Player, payload)
 	Registry.AnalyticsService:log(player, "chamber_fuse", { kind = result.kind, success = result.success })
 end
 
+--[[
+	Fuses every available PAIR of one species+variant in a single call.
+
+	Climbing the variant ladder means fusing the same two things over and over:
+	with eight Emberlings that is four identical round-trips through the panel,
+	and the ladder's whole shape assumes you will do it hundreds of times. Doing
+	it by hand is not a decision, it is a chore, so the server offers to do the
+	repetition.
+
+	It is NOT a shortcut past the odds. Each pair rolls separately on exactly
+	the same code path as a manual fusion, and each pair is charged separately —
+	the only thing saved is the clicking.
+
+	Bounded by MAX_BULK so one call cannot stall the server, and it stops the
+	moment essence runs out rather than silently doing fewer than it said.
+]]
+local MAX_BULK = 25
+
+function FusionChamberService:fuseAll(player: Player, payload)
+	local data = Registry.DataService:get(player)
+	if not data or typeof(payload) ~= "table" then
+		return
+	end
+	if not data.plot.purchasedPads["fusion_chamber"] then
+		ServerNet.notify(player, "Build the Fusion Chamber on your plot first!", "warn")
+		return
+	end
+	if typeof(payload.beastId) ~= "string" or typeof(payload.variant) ~= "string" then
+		return
+	end
+	if not BeastConfig.ById[payload.beastId] or not VariantConfig.ById[payload.variant] then
+		return
+	end
+	if not VariantConfig.next(payload.variant) then
+		ServerNet.notify(player, "Void is the highest variant — nothing to fuse into.", "warn")
+		return
+	end
+
+	local now = os.clock()
+	if _lastFuse[player.UserId] and now - _lastFuse[player.UserId] < FUSE_COOLDOWN then
+		return
+	end
+	_lastFuse[player.UserId] = now
+
+	local pick = { beastId = payload.beastId, variant = payload.variant }
+	local cost = self:costFor(pick, pick)
+
+	local upgraded, spent, done = 0, 0, 0
+	while done < MAX_BULK do
+		-- Re-counted every iteration: a successful roll changes the pool, and
+		-- the last pair of a failed roll must not be fused with itself twice.
+		if BeastInventory.count(data.codex, pick.beastId, pick.variant) < 2 then
+			break
+		end
+		if not Registry.CurrencyService:trySpend(player, "essence", cost) then
+			break
+		end
+
+		local result = self:_variantFuse(player, data, pick.beastId, pick.variant)
+		if not result then
+			Registry.CurrencyService:add(player, "essence", cost)
+			break
+		end
+
+		spent += cost
+		done += 1
+		if result.success then
+			upgraded += 1
+		end
+		data.stats.totalFusions += 1
+	end
+
+	if done == 0 then
+		ServerNet.notify(player, "Nothing to fuse — you need two of the same beast and the essence for it.", "warn")
+		return
+	end
+
+	Registry.QuestService:track(player, "fuse", done)
+	Registry.CollectionService:pruneOwnership(player)
+	Registry.BeastService:playFusionBurst(player, BeastConfig.ById[pick.beastId].rarity)
+
+	local nextVariant = VariantConfig.next(pick.variant) :: string
+	ServerNet.notify(
+		player,
+		string.format(
+			"Fused %d pair%s for %s essence — %d became %s.",
+			done,
+			done == 1 and "" or "s",
+			Format.abbreviate(spent),
+			upgraded,
+			nextVariant
+		),
+		upgraded > 0 and "success" or "info"
+	)
+	Registry.StateSync:pushCodex(player)
+	Registry.AnalyticsService:log(player, "chamber_bulk", { pairs = done, upgraded = upgraded })
+end
+
 function FusionChamberService:Start()
 	ServerNet.onEvent("ChamberFuse", function(player, payload)
 		self:fuse(player, payload)
+	end)
+	ServerNet.onEvent("ChamberFuseAll", function(player, payload)
+		self:fuseAll(player, payload)
 	end)
 	game:GetService("Players").PlayerRemoving:Connect(function(player)
 		_lastFuse[player.UserId] = nil

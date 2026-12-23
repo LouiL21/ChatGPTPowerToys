@@ -125,6 +125,7 @@ GameConfig.AUTOSAVE_INTERVAL = 60 -- seconds
 GameConfig.REMOTE_RATE_LIMITS = { -- max calls per window (seconds)
 	Fuse = { max = 8, window = 1 },
 	ChamberFuse = { max = 6, window = 1 },
+	ChamberFuseAll = { max = 3, window = 2 },
 	SetPet = { max = 6, window = 1 },
 	FightBoss = { max = 3, window = 5 },
 	ChallengePlayer = { max = 3, window = 5 },
