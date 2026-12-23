@@ -270,6 +270,154 @@ local function buildHub(parent: Instance)
 		rows.Parent = surface
 	end
 
+	--[[
+		The Guild Hall, behind the Arena.
+
+		Guilds live entirely in a menu otherwise, and a social system with no
+		address in the world is one players forget exists. A building they walk
+		past is a standing reminder that other people are part of this.
+	]]
+	local hall = Build.folder("GuildHall", hub)
+	local hallAt = Vector3.new(0, PlotConfig.GROUND_Y, -74)
+	local hallFace = CFrame.lookAt(hallAt, Vector3.new(0, PlotConfig.GROUND_Y, 0))
+
+	Build.part({
+		size = Vector3.new(44, 2, 30),
+		cframe = hallFace * CFrame.new(0, 1, 0),
+		color = PlotConfig.COLORS.altarStone,
+		material = Enum.Material.Slate,
+		name = "HallFloor",
+		parent = hall,
+	})
+	--[[
+		Walls on three sides; the hub-facing side stays open.
+
+		lookAt points a CFrame's -Z at its target, so local -Z here is the side
+		facing the hub — the side players walk in from. The back wall therefore
+		goes at +Z. Getting this backwards is what put a wall across the barn's
+		doorway and across every plot entrance earlier in this project; it is
+		worth stating rather than rediscovering a third time.
+	]]
+	for _, spec in ipairs({
+		{ size = Vector3.new(44, 18, 1.8), offset = Vector3.new(0, 10, 15) },
+		{ size = Vector3.new(1.8, 18, 30), offset = Vector3.new(-22, 10, 0) },
+		{ size = Vector3.new(1.8, 18, 30), offset = Vector3.new(22, 10, 0) },
+	}) do
+		Build.part({
+			size = spec.size,
+			cframe = hallFace * CFrame.new(spec.offset),
+			color = Color3.fromRGB(54, 44, 86),
+			material = Enum.Material.Slate,
+			name = "HallWall",
+			parent = hall,
+		})
+	end
+	-- Pitched roof, same two-tilted-slabs trick as the barn and the cottage.
+	for _, side in ipairs({ -1, 1 }) do
+		Build.part({
+			size = Vector3.new(26, 1.6, 33),
+			cframe = hallFace * CFrame.new(side * 11, 23, 0) * CFrame.Angles(0, 0, -side * math.rad(28)),
+			color = PlotConfig.COLORS.hubTrim,
+			material = Enum.Material.Slate,
+			name = "HallRoof",
+			parent = hall,
+		})
+	end
+	-- Brazier either side of the doorway.
+	for _, side in ipairs({ -1, 1 }) do
+		Build.part({
+			size = Vector3.new(3, 7, 3),
+			cframe = hallFace * CFrame.new(side * 17, 5.5, -16),
+			color = PlotConfig.COLORS.altarStone,
+			material = Enum.Material.Slate,
+			name = "BrazierPost",
+			parent = hall,
+		})
+		local flame = Build.part({
+			size = Vector3.new(3.4, 3.4, 3.4),
+			cframe = hallFace * CFrame.new(side * 17, 10, -16),
+			color = Color3.fromRGB(255, 170, 90),
+			material = Enum.Material.Neon,
+			shape = Enum.PartType.Ball,
+			canCollide = false,
+			name = "PillarCrystal", -- AmbienceService already animates this name
+			parent = hall,
+		})
+		Build.glow(flame, Color3.fromRGB(255, 160, 80), 18, 1.4)
+	end
+
+	local sign = Build.part({
+		size = Vector3.new(20, 1, 2),
+		cframe = hallFace * CFrame.new(0, 20, -14),
+		transparency = 1,
+		canCollide = false,
+		name = "HallSign",
+		parent = hall,
+	})
+	Build.label(sign, "GUILD HALL", Vector2.new(320, 70), 0, 200)
+
+	--[[
+		Islets in the surrounding sea.
+
+		The sea was an empty plane to the horizon, which made the island read as
+		a diorama on a table rather than somewhere. A scatter of rocks gives the
+		eye something at distance and a sense of scale. Deterministic, so every
+		server's horizon looks the same, and placed well outside the plot ring so
+		they never crowd a sanctuary.
+	]]
+	local islets = Build.folder("Islets", hub)
+	local rng = Random.new(20261223)
+	for i = 1, 26 do
+		local angle = (i / 26) * math.pi * 2 + rng:NextNumber(-0.1, 0.1)
+		local radius = PlotConfig.PLOT_RING_RADIUS + rng:NextNumber(170, 520)
+		local at = Vector3.new(math.cos(angle) * radius, PlotConfig.GROUND_Y - 4, math.sin(angle) * radius)
+		local size = rng:NextNumber(18, 60)
+
+		Build.part({
+			size = Vector3.new(size, 8, size * rng:NextNumber(0.6, 1.3)),
+			cframe = CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6), 0),
+			color = PlotConfig.COLORS.plotRim,
+			material = Enum.Material.Rock,
+			name = "Islet",
+			parent = islets,
+		})
+		-- A green cap and a couple of trees on the bigger ones, so the horizon
+		-- is not a ring of grey lumps.
+		if size > 30 then
+			Build.part({
+				size = Vector3.new(size * 0.86, 3, size * 0.7),
+				cframe = CFrame.new(at + Vector3.new(0, 5, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0),
+				color = PlotConfig.COLORS.plotGround,
+				material = Enum.Material.Grass,
+				name = "IsletTop",
+				parent = islets,
+			})
+			for _ = 1, rng:NextInteger(1, 3) do
+				local offset = Vector3.new(rng:NextNumber(-size * 0.3, size * 0.3), 0, rng:NextNumber(-size * 0.3, size * 0.3))
+				local height = rng:NextNumber(10, 18)
+				Build.part({
+					size = Vector3.new(2.2, height, 2.2),
+					position = at + offset + Vector3.new(0, 6 + height / 2, 0),
+					color = Color3.fromRGB(84, 60, 44),
+					material = Enum.Material.Wood,
+					canCollide = false,
+					name = "IsletTrunk",
+					parent = islets,
+				})
+				Build.part({
+					size = Vector3.new(11, 9, 11),
+					position = at + offset + Vector3.new(0, 6 + height + 3, 0),
+					color = Color3.fromRGB(62, 128, 68),
+					material = Enum.Material.Grass,
+					shape = Enum.PartType.Ball,
+					canCollide = false,
+					name = "IsletCanopy",
+					parent = islets,
+				})
+			end
+		end
+	end
+
 	-- Paths from the hub out to each plot, so the world reads as connected.
 	local paths = Build.folder("Paths", hub)
 	for i = 1, PlotConfig.PLOT_COUNT do

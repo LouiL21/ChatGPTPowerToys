@@ -13,9 +13,11 @@
 	2. SPECIES HAVE SILHOUETTES. Every beast used to be the same quadruped with
 	   jittered dimensions, so a Beastdex of 68 creatures read as one creature in
 	   68 colours. Each species now resolves to a body PLAN — quadruped, serpent,
-	   avian, golem, wisp, brute, crab or dragon — chosen from its primary element
-	   with a deterministic split, so a Fire beast and a Void beast are different
-	   animals at a glance, not different palettes.
+	   avian, golem, wisp, brute, crab, dragon, treant, jelly or beetle — chosen
+	   from its primary element with a deterministic split, so a Fire beast and a
+	   Void beast are different animals at a glance, not different palettes.
+	   Eleven plans across six elements means no element's beasts all look alike
+	   and no two elements share a whole roster.
 
 	3. THEY LOOK BACK. Every plan has glowing neon eyes in its accent colour.
 	   It is the cheapest thing that turns an arrangement of parts into a
@@ -50,18 +52,19 @@ local RARITY_COLOR = {
 }
 
 --[[
-	Body plans available to each element. The hash picks one of the three, so a
-	species always looks the same but siblings of one element still differ.
+	Body plans available to each element — four each, with the most dramatic
+	first. The hash picks one, so a species always looks the same while siblings
+	of one element still differ.
 	Air leans airborne, Earth leans heavy, Void leans incorporeal — the shape
 	tells you something true about the beast before you read its card.
 ]]
 local FORMS_BY_ELEMENT: { [string]: { string } } = {
-	Fire = { "dragon", "quadruped", "brute" },
-	Water = { "serpent", "crab", "quadruped" },
-	Earth = { "golem", "crab", "brute" },
-	Air = { "avian", "dragon", "wisp" },
-	Nature = { "quadruped", "crab", "avian" },
-	Void = { "wisp", "dragon", "serpent" },
+	Fire = { "dragon", "brute", "quadruped", "beetle" },
+	Water = { "serpent", "jelly", "crab", "quadruped" },
+	Earth = { "golem", "beetle", "crab", "brute" },
+	Air = { "avian", "dragon", "wisp", "jelly" },
+	Nature = { "treant", "quadruped", "beetle", "avian" },
+	Void = { "wisp", "jelly", "dragon", "serpent" },
 }
 
 local function elementColor(elementId: string): Color3
@@ -1015,6 +1018,213 @@ local function buildDragon(model: Model, rng: Random, scale: number, primary: Co
 	return headY + headSize
 end
 
+
+--[[
+	Treant: a walking plant. Trunk body, branch arms, a canopy instead of a
+	head. The only plan with no face at all, which is exactly why it reads as
+	something other than an animal.
+]]
+local function buildTreant(model: Model, rng: Random, scale: number, primary: Color3, secondary: Color3, accent: Color3, rarityIndex: number): number
+	local trunkH = rng:NextNumber(4.5, 6) * scale
+	local trunkW = rng:NextNumber(1.8, 2.4) * scale
+	local bark = primary:Lerp(Color3.fromRGB(96, 66, 44), 0.55)
+
+	local trunk = piece(model, Vector3.new(trunkW, trunkH, trunkW), Vector3.new(0, trunkH / 2 + 0.6, 0), bark, Enum.PartType.Cylinder)
+	trunk.Name = "Trunk"
+	animate(trunk, "body", 0, 0.5)
+
+	-- Roots splay out instead of feet, so it plants rather than stands.
+	for i = 1, 5 do
+		local angle = (i - 1) / 5 * math.pi * 2
+		piece(
+			model,
+			Vector3.new(trunkW * 0.34, trunkW * 0.34, trunkW * 1.5),
+			Vector3.new(math.cos(angle) * trunkW * 0.7, trunkW * 0.3, math.sin(angle) * trunkW * 0.7),
+			bark:Lerp(Color3.new(0, 0, 0), 0.25),
+			Enum.PartType.Ball,
+			nil,
+			Vector3.new(0.4, angle, 0)
+		).Name = "Root"
+	end
+
+	-- Canopy: three overlapping masses, so the top is a shape rather than a ball.
+	local canopyY = trunkH + trunkW * 1.4
+	for i = 1, 3 do
+		local spread = trunkW * (3.4 - i * 0.5)
+		animate(
+			piece(
+				model,
+				Vector3.new(spread, spread * 0.7, spread),
+				Vector3.new(
+					math.cos(i * 2.1) * trunkW * 0.5,
+					canopyY + i * trunkW * 0.5,
+					math.sin(i * 2.1) * trunkW * 0.5
+				),
+				secondary:Lerp(Color3.fromRGB(70, 150, 70), 0.5),
+				Enum.PartType.Ball,
+				Enum.Material.Grass
+			),
+			"tail",
+			i * 1.3,
+			0.4
+		).Name = "Canopy"
+	end
+
+	-- Eyes glow out of the trunk itself.
+	addEyes(model, trunkW * 1.1, trunkH * 0.78, -trunkW * 0.4, trunkW * 0.26, accent)
+
+	-- Branch arms.
+	for _, side in ipairs({ -1, 1 }) do
+		animate(
+			piece(
+				model,
+				Vector3.new(trunkW * 2, trunkW * 0.3, trunkW * 0.3),
+				Vector3.new(side * trunkW * 1.3, trunkH * 0.75, 0),
+				bark,
+				Enum.PartType.Ball,
+				nil,
+				Vector3.new(0, 0, side * -0.5)
+			),
+			"wing",
+			side * 0.7,
+			0.35
+		).Name = "Branch"
+	end
+
+	if rarityIndex >= 3 then
+		for i = 1, 3 do
+			local angle = i * 2.3
+			animate(
+				piece(
+					model,
+					Vector3.new(trunkW * 0.4, trunkW * 0.4, trunkW * 0.4),
+					Vector3.new(math.cos(angle) * trunkW * 2, canopyY + trunkW, math.sin(angle) * trunkW * 2),
+					accent,
+					Enum.PartType.Ball,
+					Enum.Material.Neon
+				),
+				"float",
+				angle,
+				0.5
+			).Name = "Fruit"
+		end
+	end
+
+	return canopyY + trunkW * 2.4
+end
+
+--[[
+	Jelly: a translucent bell trailing tendrils. Hovers, has no legs and no hard
+	edges — the softest silhouette in the set, and the counterweight to the
+	golem and the brute.
+]]
+local function buildJelly(model: Model, rng: Random, scale: number, primary: Color3, secondary: Color3, accent: Color3, rarityIndex: number): number
+	local bellW = rng:NextNumber(3.2, 4.2) * scale
+	local floatY = bellW * 1.5
+
+	local bell = piece(model, Vector3.new(bellW, bellW * 0.85, bellW), Vector3.new(0, floatY, 0), primary, Enum.PartType.Ball, Enum.Material.Glass)
+	bell.Name = "Bell"
+	bell.Transparency = 0.42
+	animate(bell, "body", 0, 1.6)
+
+	-- An inner core, visible through the bell: the thing that makes it read as
+	-- translucent rather than merely faded.
+	piece(model, Vector3.new(bellW * 0.45, bellW * 0.45, bellW * 0.45), Vector3.new(0, floatY, 0), accent, Enum.PartType.Ball, Enum.Material.Neon).Name =
+		"Core"
+
+	-- Rim.
+	piece(model, Vector3.new(bellW * 1.05, bellW * 0.16, bellW * 1.05), Vector3.new(0, floatY - bellW * 0.4, 0), secondary, Enum.PartType.Ball, Enum.Material.Neon).Name =
+		"Rim"
+
+	addEyes(model, bellW * 0.8, floatY, -bellW * 0.12, bellW * 0.2, accent)
+
+	-- Tendrils: chains that lag further the lower they hang, so the whole
+	-- fringe ripples instead of swinging as one piece.
+	local strands = 5 + math.min(3, rarityIndex - 1)
+	for i = 1, strands do
+		local angle = (i - 1) / strands * math.pi * 2
+		for j = 1, 3 do
+			local t = j / 3
+			local tendril = piece(
+				model,
+				Vector3.new(bellW * 0.13, bellW * 0.5, bellW * 0.13),
+				Vector3.new(
+					math.cos(angle) * bellW * 0.36,
+					floatY - bellW * (0.5 + j * 0.45),
+					math.sin(angle) * bellW * 0.36
+				),
+				secondary,
+				Enum.PartType.Ball,
+				Enum.Material.Neon
+			)
+			tendril.Name = "Tendril"
+			tendril.Transparency = 0.3 + t * 0.3
+			animate(tendril, "segment", angle + t * 2.4, t * 1.3)
+		end
+	end
+
+	return floatY + bellW * 0.7
+end
+
+--[[
+	Beetle: low, armoured and horned. Where the crab is wide and the golem is
+	tall, this is a compact wedge with a single forward horn — a charging
+	silhouette.
+]]
+local function buildBeetle(model: Model, rng: Random, scale: number, primary: Color3, secondary: Color3, accent: Color3, rarityIndex: number): number
+	local shellW = rng:NextNumber(3.2, 4) * scale
+	local shellL = shellW * 1.35
+	local legH = rng:NextNumber(1.1, 1.6) * scale
+	local bodyY = legH + shellW * 0.34
+
+	local shell = piece(model, Vector3.new(shellW, shellW * 0.72, shellL), Vector3.new(0, bodyY, 0), primary, Enum.PartType.Ball)
+	shell.Name = "Shell"
+	shell.Reflectance = 0.14 -- carapace catches the light; plastic does not
+	animate(shell, "body", 0, 0.6)
+
+	-- The wing-case seam down the back.
+	piece(model, Vector3.new(shellW * 0.07, shellW * 0.4, shellL * 0.9), Vector3.new(0, bodyY + shellW * 0.3, shellL * 0.05), secondary, Enum.PartType.Block).Name =
+		"Seam"
+
+	local headSize = shellW * 0.46
+	local headZ = -shellL * 0.55
+	piece(model, Vector3.new(headSize, headSize * 0.8, headSize), Vector3.new(0, bodyY, headZ), secondary, Enum.PartType.Ball).Name =
+		"Head"
+	addEyes(model, headSize, bodyY, headZ, headSize * 0.3, accent)
+
+	-- The horn: the whole reason this plan exists.
+	piece(
+		model,
+		Vector3.new(shellW * 0.2, shellW * 0.9, shellW * 0.3),
+		Vector3.new(0, bodyY + shellW * 0.3, headZ - shellW * 0.3),
+		accent,
+		nil,
+		rarityIndex >= 3 and Enum.Material.Neon or nil,
+		Vector3.new(-0.9, 0, 0),
+		"wedge"
+	).Name = "Horn"
+
+	-- Six legs, alternating tripod gait.
+	for _, side in ipairs({ -1, 1 }) do
+		for i = 1, 3 do
+			animate(
+				piece(
+					model,
+					Vector3.new(shellW * 0.1, legH, shellW * 0.1),
+					Vector3.new(side * shellW * 0.46, legH / 2, (i - 2) * shellL * 0.3),
+					secondary,
+					Enum.PartType.Cylinder
+				),
+				"leg",
+				((i + (side > 0 and 0 or 1)) % 2 == 0) and 0 or math.pi,
+				0.8
+			).Name = "Leg"
+		end
+	end
+
+	return bodyY + shellW * 0.8
+end
+
 local BUILDERS: { [string]: (Model, Random, number, Color3, Color3, Color3, number) -> number } = {
 	quadruped = buildQuadruped,
 	serpent = buildSerpent,
@@ -1024,6 +1234,9 @@ local BUILDERS: { [string]: (Model, Random, number, Color3, Color3, Color3, numb
 	brute = buildBrute,
 	crab = buildCrab,
 	dragon = buildDragon,
+	treant = buildTreant,
+	jelly = buildJelly,
+	beetle = buildBeetle,
 }
 
 --[[
