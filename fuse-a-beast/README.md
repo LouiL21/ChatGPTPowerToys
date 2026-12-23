@@ -88,6 +88,8 @@ cadence sustainable.
 - **Retention:** weekly world events that gate five event-only beasts, global
   leaderboards on three boards, a daily featured element, login streaks,
   deterministic daily quests, achievements → badges.
+- **Guilds:** a shared bank and a shared level, worth +4% essence each to every
+  member — a multiplier on the idle economy only, never combat power.
 - **Trading:** a full two-sided handshake — any change to either offer clears
   both confirmations, and ownership is re-checked at the instant of the swap.
 - **Monetization:** gamepasses + developer products + receipts + timed boosts +

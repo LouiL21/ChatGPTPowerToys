@@ -68,6 +68,7 @@ function HowToController.init()
 		DisplayOrder = 8,
 		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 	}) :: ScreenGui
+	UI.responsive(gui)
 end
 
 function HowToController.close()

@@ -368,6 +368,38 @@ function Components.panel(gui: Instance, title: string, size: UDim2): (Frame, Sc
 	return frame, body
 end
 
+--[[
+	Keeps a ScreenGui's contents readable on every screen.
+
+	Most Roblox play is on phones, and this interface is laid out in absolute
+	pixels for a desktop window — a 864-pixel nav tray simply does not fit a
+	handset. One UIScale on the root scales every offset in the tree together,
+	so the layout keeps its proportions instead of each panel needing its own
+	breakpoint.
+
+	Scaled on the SMALLER axis, because a short landscape phone runs out of
+	height long before it runs out of width. Clamped at the bottom so nothing
+	becomes untappable, and slightly above 1 on large displays so the HUD does
+	not shrink into a corner of a 4K monitor.
+]]
+function Components.responsive(gui: ScreenGui)
+	local scale = Create("UIScale", { Parent = gui })
+
+	local function apply()
+		local viewport = gui.AbsoluteSize
+		if viewport.X < 1 or viewport.Y < 1 then
+			return
+		end
+		local byWidth = viewport.X / 1280
+		local byHeight = viewport.Y / 720
+		scale.Scale = math.clamp(math.min(byWidth, byHeight), 0.62, 1.15)
+	end
+
+	apply()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply)
+	return scale
+end
+
 function Components.clear(container: Instance)
 	for _, child in ipairs(container:GetChildren()) do
 		if child:IsA("GuiObject") then

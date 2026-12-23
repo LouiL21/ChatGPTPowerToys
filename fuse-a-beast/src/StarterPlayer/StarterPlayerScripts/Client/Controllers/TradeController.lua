@@ -48,6 +48,7 @@ function TradeController.init()
 		DisplayOrder = 7,
 		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 	}) :: ScreenGui
+	UI.responsive(gui)
 end
 
 function TradeController.close()

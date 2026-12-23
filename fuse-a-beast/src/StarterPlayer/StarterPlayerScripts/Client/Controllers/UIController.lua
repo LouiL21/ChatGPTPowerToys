@@ -800,6 +800,19 @@ function UIController:_renderGuild()
 		return
 	end
 
+	-- The server deliberately answers "loading" rather than blocking the join
+	-- path on a DataStore read, so say so instead of flashing "no guild".
+	if guild.loading then
+		UI.label("Loading your guild…", {
+			Size = UDim2.new(1, -8, 0, 40),
+			TextSize = 14,
+			TextColor3 = Theme.textMuted,
+			LayoutOrder = 1,
+			Parent = body,
+		})
+		return
+	end
+
 	-- Not in one: found or join.
 	if not guild.inGuild then
 		UI.label(
@@ -1560,6 +1573,7 @@ function UIController.build()
 		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 	})
 	refs.gui = gui
+	UI.responsive(gui)
 
 	buildHud(gui)
 	buildNav(gui)

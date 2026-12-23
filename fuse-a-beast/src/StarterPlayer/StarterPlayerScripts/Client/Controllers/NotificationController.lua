@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 
 local Create = require(script.Parent.Parent.UI.Create)
+local UI = require(script.Parent.Parent.UI.Components)
 
 local NotificationController = {}
 
@@ -28,6 +29,7 @@ function NotificationController.init()
 		ResetOnSpawn = false,
 		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 	})
+	UI.responsive(gui)
 	container = Create("Frame", {
 		Size = UDim2.new(0, 320, 1, -120),
 		Position = UDim2.new(1, -330, 0, 60),

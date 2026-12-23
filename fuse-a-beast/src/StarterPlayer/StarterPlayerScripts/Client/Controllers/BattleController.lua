@@ -28,6 +28,7 @@ function BattleController.init()
 		DisplayOrder = 6,
 		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 	}) :: ScreenGui
+	UI.responsive(gui)
 end
 
 local function healthBar(parent: Instance, position: UDim2, color: Color3)

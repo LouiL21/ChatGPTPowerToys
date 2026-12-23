@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Create = require(script.Parent.Parent.UI.Create)
+local UI = require(script.Parent.Parent.UI.Components)
 
 local FusionController = {}
 
@@ -33,6 +34,7 @@ function FusionController.init()
 		DisplayOrder = 5,
 		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 	}) :: ScreenGui
+	UI.responsive(gui)
 end
 
 function FusionController.show(result)

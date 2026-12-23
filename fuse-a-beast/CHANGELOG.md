@@ -4,6 +4,46 @@ All notable changes to Fuse a Beast are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] — 2026-12-23
+
+### Added
+- **Guilds.** A shared bank, a shared level, and +4% sanctuary essence per
+  level for everyone in it (a doubling at 25). Deliberately a multiplier on the
+  idle economy only — combat power stays unpurchasable and the Beastdex stays
+  completable solo, so a guild speeds the grind and gives you people to trade
+  with without gating content behind having friends. A **Guild Hall** stands
+  behind the Arena, because a social system with no address in the world is one
+  players forget exists.
+- **Bulk fusion.** One tap runs every pair of a species you own. Each pair still
+  rolls and is charged separately on the same code path as a manual fusion;
+  only the clicking is saved. The Chamber list now leads with *pairs*, since two
+  at a time is what the ladder consumes.
+- **Three body plans** — treant (no face at all), jelly (translucent bell with
+  rippling tendrils) and beetle (armoured charging wedge). Eleven plans across
+  six elements, four options each.
+- **A horizon.** Twenty-six deterministic islets ring the island; the sea was an
+  empty plane that made the place read as a diorama on a table.
+
+### Changed
+- **The interface scales.** Most Roblox play is on phones and this HUD was laid
+  out in desktop pixels — a 864px nav tray does not fit a handset. One UIScale
+  per interface, driven by the smaller viewport axis, so proportions hold
+  instead of every panel needing its own breakpoint.
+
+### Fixed
+- `GuildService.snapshotFor` ran a blocking DataStore read inside
+  `StateSync.buildFull`, which is on the join path — a slow store would have
+  held a player's entire first state push behind a web request. It is cache-only
+  now and reports `loading` until the warmer pushes the real thing.
+- The Guild Hall's walls needed the same correction as the barn's: `lookAt`
+  points a CFrame's −Z at its target, so the hub-facing side is −Z. The
+  reasoning is now written beside the code rather than rediscovered a third time.
+
+### Tooling
+- Installed a Luau toolchain and a check script. Every source file is now
+  syntax-verified on each change — 65 files, 0 errors. This is the first part of
+  the project that is machine-checked rather than reasoned about.
+
 ## [0.5.0] — 2026-12-23
 
 **The retention layer.** Everything here answers one playtest note: *"finished

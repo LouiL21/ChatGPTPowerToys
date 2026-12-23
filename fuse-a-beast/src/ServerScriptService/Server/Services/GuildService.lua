@@ -156,10 +156,24 @@ function GuildService:snapshotFor(player: Player)
 		return { available = true, inGuild = false }
 	end
 
-	local guild = self:get(data.guild)
+	--[[
+		CACHE ONLY — never fetch here.
+
+		This runs inside StateSync.buildFull, which is on the join path. A
+		blocking GetAsync here would hold up the player's entire first state
+		push behind a web request, so a slow DataStore would show them an empty
+		HUD for seconds. The ProfileLoaded warmer in Start() fetches and pushes
+		the real snapshot a moment later; until then they see "loading", which
+		is honest and instant.
+	]]
+	local cached = _cache[data.guild]
+	if not cached then
+		return { available = true, inGuild = true, loading = true }
+	end
+	local guild = cached.guild
 	if not guild then
-		-- The guild was disbanded, or the key is stale. Clear it rather than
-		-- leaving the player pointing at nothing forever.
+		-- Confirmed absent rather than merely unfetched: the guild was
+		-- disbanded. Clear it rather than leaving them pointing at nothing.
 		data.guild = ""
 		return { available = true, inGuild = false }
 	end
