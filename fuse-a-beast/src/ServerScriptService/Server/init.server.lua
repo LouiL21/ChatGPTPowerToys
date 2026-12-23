@@ -46,6 +46,7 @@ local AmbienceService = require(Services.AmbienceService)
 local EventService = require(Services.EventService)
 local LeaderboardService = require(Services.LeaderboardService)
 local TradeService = require(Services.TradeService)
+local GuildService = require(Services.GuildService)
 
 -- Registry: every service is reachable as Registry.<Name>.
 local Registry = {}
@@ -76,6 +77,7 @@ local allServices = {
 	AmbienceService,
 	LeaderboardService,
 	TradeService,
+	GuildService,
 }
 for _, service in ipairs(allServices) do
 	Registry[service.Name] = service

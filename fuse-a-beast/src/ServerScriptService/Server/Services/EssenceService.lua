@@ -93,6 +93,9 @@ function EssenceService:getRate(player: Player): number
 	-- external multipliers (gamepasses, timed boosts, premium)
 	rate *= Registry.MonetizationService:getEssenceMultiplier(player)
 	rate *= Registry.EventService:multiplier("essence")
+	-- Guild perk. Reads a cache and never yields, because this runs on the
+	-- generation tick and a web request here would stall it for everyone.
+	rate *= Registry.GuildService:essenceMultiplier(player)
 	return rate
 end
 

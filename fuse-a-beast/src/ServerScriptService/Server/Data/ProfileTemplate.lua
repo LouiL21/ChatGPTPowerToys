@@ -104,6 +104,11 @@ local ProfileTemplate = {
 	-- re-triggered by a client that "forgot".
 	tutorialSeen = false,
 
+	-- GuildConfig storage key of the player's guild, "" when they have none.
+	-- The key rather than the display name, so a guild reads back the same way
+	-- however the member typed it.
+	guild = "",
+
 	lastSeen = 0, -- os.time() at last save/leave; drives offline generation
 }
 

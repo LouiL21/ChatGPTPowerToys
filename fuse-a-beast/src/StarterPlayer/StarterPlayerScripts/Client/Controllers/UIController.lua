@@ -27,6 +27,7 @@ local CombatConfig = require(Shared.Config.CombatConfig)
 local MonetizationConfig = require(Shared.Config.MonetizationConfig)
 local QuestConfig = require(Shared.Config.QuestConfig)
 local PlotConfig = require(Shared.Config.PlotConfig)
+local GuildConfig = require(Shared.Config.GuildConfig)
 local BeastInventory = require(Shared.Util.BeastInventory)
 local Format = require(Shared.Util.Format)
 local Daily = require(Shared.Util.Daily)
@@ -165,8 +166,8 @@ local function buildNav(gui: Instance)
 	-- button the same contrast partner whatever is behind it.
 	local tray = UI.surface({
 		Name = "NavTray",
-		Size = UDim2.fromOffset(860, 84),
-		Position = UDim2.new(0.5, -430, 1, -94),
+		Size = UDim2.fromOffset(864, 82),
+		Position = UDim2.new(0.5, -432, 1, -92),
 		BackgroundColor3 = Theme.bg,
 		BackgroundTransparency = 0.12,
 		BorderSizePixel = 0,
@@ -184,7 +185,7 @@ local function buildNav(gui: Instance)
 		FillDirection = Enum.FillDirection.Horizontal,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
-		Padding = UDim.new(0, 6),
+		Padding = UDim.new(0, 5),
 		Parent = nav,
 	})
 
@@ -199,11 +200,12 @@ local function buildNav(gui: Instance)
 		{ glyph = "⚔️", text = "Arena", color = Theme.red, panel = "Arena" },
 		{ glyph = "📋", text = "Quests", color = Theme.panelLight, panel = "Quests" },
 		{ glyph = "🏆", text = "Ranks", color = Theme.gold, panel = "Boards" },
+		{ glyph = "🛡️", text = "Guild", color = Theme.cyan, panel = "Guild" },
 		{ glyph = "🛒", text = "Shop", color = Theme.green, panel = "Shop" },
 	}
 	for _, spec in ipairs(specs) do
 		local btn = UI.navButton(spec.glyph, spec.text, spec.color, {
-			Size = UDim2.fromOffset(88, 66),
+			Size = UDim2.fromOffset(80, 64),
 			Parent = nav,
 		})
 		btn.MouseButton1Click:Connect(function()
@@ -748,6 +750,208 @@ function UIController:_renderSanctuary()
 			Parent = body,
 		}
 	)
+end
+
+-- ── Guild ─────────────────────────────────────────────────────────────────
+
+function UIController:_renderGuild()
+	local body = bodies.Guild
+	UI.clear(body)
+	local guild = ClientState.data.guild
+
+	if not guild or guild.available == false then
+		UI.label(
+			"Guilds need Studio API access (Game Settings → Security) or a published place.\nEverything else works without it.",
+			{
+				Size = UDim2.new(1, -8, 0, 54),
+				TextSize = 13,
+				TextColor3 = Theme.goldLight,
+				TextWrapped = true,
+				LayoutOrder = 1,
+				Parent = body,
+			}
+		)
+		return
+	end
+
+	-- Not in one: found or join.
+	if not guild.inGuild then
+		UI.label(
+			string.format(
+				"A guild banks essence together. Every level is +%d%% essence for everyone in it — up to level %d.",
+				math.floor(GuildConfig.ESSENCE_PER_LEVEL * 100),
+				GuildConfig.MAX_LEVEL
+			),
+			{
+				Size = UDim2.new(1, -8, 0, 40),
+				TextSize = 13,
+				TextColor3 = Theme.textMuted,
+				TextWrapped = true,
+				LayoutOrder = 1,
+				Parent = body,
+			}
+		)
+
+		local field = Create("TextBox", {
+			Size = UDim2.new(1, -8, 0, 44),
+			BackgroundColor3 = Theme.bg,
+			BorderSizePixel = 0,
+			Font = Theme.fontBold,
+			TextSize = 15,
+			TextColor3 = Theme.text,
+			PlaceholderText = "Guild name…",
+			PlaceholderColor3 = Theme.textMuted,
+			Text = "",
+			ClearTextOnFocus = false,
+			LayoutOrder = 2,
+			Parent = body,
+		})
+		UI.corner(Theme.radiusSmall, field)
+		UI.stroke(field)
+
+		local join = UI.button("JOIN", Theme.green, {
+			Size = UDim2.new(1, -8, 0, 48),
+			TextSize = 17,
+			LayoutOrder = 3,
+			Parent = body,
+		})
+		join.MouseButton1Click:Connect(function()
+			Remotes.event("GuildJoin"):FireServer({ name = field.Text })
+		end)
+
+		local found = UI.button(
+			string.format("FOUND A GUILD  ·  %d gems", GuildConfig.CREATE_COST_GEMS),
+			Theme.accent,
+			{ Size = UDim2.new(1, -8, 0, 48), TextSize = 15, LayoutOrder = 4, Parent = body }
+		)
+		found.MouseButton1Click:Connect(function()
+			Remotes.event("GuildCreate"):FireServer({ name = field.Text })
+		end)
+
+		UI.label("Names are case-insensitive, so ask a friend for theirs exactly as they say it.", {
+			Size = UDim2.new(1, -8, 0, 30),
+			TextSize = 11,
+			TextColor3 = Theme.textMuted,
+			TextWrapped = true,
+			LayoutOrder = 5,
+			Parent = body,
+		})
+		return
+	end
+
+	-- In one: the bank, the perk, the roster.
+	local card = UI.surface({
+		Size = UDim2.new(1, -8, 0, 112),
+		BackgroundColor3 = Theme.panel,
+		BorderSizePixel = 0,
+		LayoutOrder = 1,
+		Parent = body,
+	}, false)
+	UI.label(guild.name, {
+		Size = UDim2.new(1, -24, 0, 26),
+		Position = UDim2.fromOffset(14, 8),
+		Font = Theme.fontDisplay,
+		TextSize = 20,
+		TextColor3 = Theme.goldLight,
+		Parent = card,
+	})
+	UI.label(string.format("Level %d  ·  +%d%% essence for every member", guild.level, math.floor((guild.bonus or 0) * 100)), {
+		Size = UDim2.new(1, -24, 0, 18),
+		Position = UDim2.fromOffset(14, 36),
+		TextSize = 12,
+		TextColor3 = Theme.cyan,
+		Parent = card,
+	})
+	UI.label(
+		guild.nextAt
+				and string.format("%s / %s essence to level %d", Format.abbreviate(guild.banked), Format.abbreviate(guild.nextAt), guild.level + 1)
+			or string.format("%s banked — max level", Format.abbreviate(guild.banked)),
+		{
+			Size = UDim2.new(1, -24, 0, 18),
+			Position = UDim2.fromOffset(14, 56),
+			TextSize = 12,
+			TextColor3 = Theme.textMuted,
+			Parent = card,
+		}
+	)
+	UI.bar(guild.nextAt and (guild.banked / math.max(1, guild.nextAt)) or 1, Theme.gold, {
+		Size = UDim2.new(1, -28, 0, 10),
+		Position = UDim2.fromOffset(14, 86),
+		Parent = card,
+	})
+
+	-- Donating is the only thing a member does, so it gets the big buttons.
+	local essence = (ClientState.data.currencies or {}).essence or 0
+	local row = Create("Frame", {
+		Size = UDim2.new(1, -8, 0, 46),
+		BackgroundTransparency = 1,
+		LayoutOrder = 2,
+		Parent = body,
+	})
+	Create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		Padding = UDim.new(0, 6),
+		Parent = row,
+	})
+	for _, share in ipairs({ { "10%", 0.1 }, { "50%", 0.5 }, { "ALL", 1 } }) do
+		local amount = math.floor(essence * (share[2] :: number))
+		local btn = UI.button(
+			string.format("%s\n%s", share[1], Format.abbreviate(amount)),
+			amount > 0 and Theme.green or Theme.panelLight,
+			{ Size = UDim2.fromOffset(134, 44), TextSize = 13, Parent = row }
+		)
+		btn.MouseButton1Click:Connect(function()
+			if amount > 0 then
+				Remotes.event("GuildDonate"):FireServer({ amount = amount })
+			end
+		end)
+	end
+
+	UI.label(string.format("MEMBERS  %d / %d", #guild.members, guild.capacity), {
+		Size = UDim2.new(1, -8, 0, 22),
+		Font = Theme.fontBold,
+		TextSize = 12,
+		TextColor3 = Theme.accentLight,
+		LayoutOrder = 3,
+		Parent = body,
+	})
+
+	for index, member in ipairs(guild.members) do
+		local entry = UI.surface({
+			Size = UDim2.new(1, -8, 0, 34),
+			BackgroundColor3 = Theme.panel,
+			BorderSizePixel = 0,
+			LayoutOrder = 3 + index,
+			Parent = body,
+		}, false)
+		UI.label(member.name, {
+			Size = UDim2.new(1, -150, 1, 0),
+			Position = UDim2.fromOffset(12, 0),
+			Font = Theme.fontBold,
+			TextSize = 13,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Parent = entry,
+		})
+		UI.label(Format.abbreviate(member.contributed) .. " banked", {
+			Size = UDim2.fromOffset(130, 34),
+			Position = UDim2.new(1, -140, 0, 0),
+			TextSize = 11,
+			TextColor3 = Theme.textMuted,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Parent = entry,
+		})
+	end
+
+	local leave = UI.button("LEAVE GUILD", Theme.red, {
+		Size = UDim2.new(1, -8, 0, 42),
+		TextSize = 14,
+		LayoutOrder = 200,
+		Parent = body,
+	})
+	leave.MouseButton1Click:Connect(function()
+		Remotes.event("GuildLeave"):FireServer()
+	end)
 end
 
 -- ── Leaderboards ──────────────────────────────────────────────────────────
@@ -1343,6 +1547,7 @@ function UIController.build()
 		{ name = "Arena", title = "The Arena", size = UDim2.fromOffset(450, 520) },
 		{ name = "Quests", title = "Quests", size = UDim2.fromOffset(450, 460) },
 		{ name = "Boards", title = "Leaderboards", size = UDim2.fromOffset(460, 540) },
+		{ name = "Guild", title = "Guild", size = UDim2.fromOffset(470, 560) },
 		{ name = "Shop", title = "Shop", size = UDim2.fromOffset(470, 520) },
 	}
 	for _, spec in ipairs(panelSpecs) do

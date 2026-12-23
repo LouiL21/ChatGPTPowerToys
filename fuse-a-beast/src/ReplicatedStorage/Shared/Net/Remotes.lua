@@ -31,6 +31,10 @@ Remotes.ClientEvents = {
 	"TradeOffer", -- add/remove a beast from your side
 	"TradeConfirm", -- lock in your side (cleared by any offer change)
 	"TradeCancel",
+	"GuildCreate",
+	"GuildJoin",
+	"GuildLeave",
+	"GuildDonate",
 	"VisitPlayer",
 	"TutorialSeen", -- player dismissed the How to Play card
 	"PromptPurchase", -- client asks server to prompt a product/gamepass purchase

@@ -55,6 +55,7 @@ QuestConfig.Achievements = {
 	{ id = "collection_50", desc = "Hold 50 species/variant combinations", badgeId = 0 },
 	{ id = "collection_150", desc = "Hold 150 species/variant combinations", badgeId = 0 },
 	{ id = "collection_all", desc = "Hold EVERY species at EVERY variant", badgeId = 0 },
+	{ id = "guild_founder", desc = "Found or join a guild", badgeId = 0 },
 	{ id = "first_ascend", desc = "Ascend for the first time", badgeId = 0 },
 }
 

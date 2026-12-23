@@ -87,6 +87,7 @@ function StateSync:buildFull(player: Player)
 		tutorialSeen = data.tutorialSeen == true,
 		event = Registry.EventService:snapshot(),
 		leaderboards = Registry.LeaderboardService:snapshot(),
+		guild = Registry.GuildService:snapshotFor(player),
 	}
 end
 

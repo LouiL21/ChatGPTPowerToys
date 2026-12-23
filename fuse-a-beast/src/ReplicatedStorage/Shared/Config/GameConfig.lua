@@ -139,6 +139,12 @@ GameConfig.REMOTE_RATE_LIMITS = { -- max calls per window (seconds)
 	TradeOffer = { max = 20, window = 2 },
 	TradeConfirm = { max = 10, window = 2 },
 	TradeCancel = { max = 5, window = 2 },
+	-- Guild writes hit a shared DataStore key, so they are the tightest limits
+	-- in the game: a spammed UpdateAsync blocks every other member's write too.
+	GuildCreate = { max = 2, window = 10 },
+	GuildJoin = { max = 3, window = 10 },
+	GuildLeave = { max = 2, window = 10 },
+	GuildDonate = { max = 3, window = 5 },
 	Collect = { max = 20, window = 1 },
 	TutorialSeen = { max = 2, window = 5 },
 }
